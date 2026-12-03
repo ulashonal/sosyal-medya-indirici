@@ -149,3 +149,61 @@ python tiktok_video_photo_download.py --liste linkler.txt
 
 > Not: Videolar sahiplerine aittir ve TikTok'un kullanım şartları otomatik indirmeyi
 > kısıtlar. Kişisel arşiv için kullan, izinsiz yeniden paylaşma.
+
+---
+
+# Instagram İndirici
+
+Linki verilen Instagram profilindeki gönderileri (fotoğraflar, kaydırmalı gönderiler,
+videolar) ve Reels'leri `İndirilenler\Instagram\<kullanıcı adı>` klasörüne indirir.
+Hikayeler, öne çıkanlar ve etiketlendiği gönderiler indirilmez. İndirmeyi
+[gallery-dl](https://github.com/mikf/gallery-dl) yapar.
+
+Kurulum (bir kez): `python -m pip install --user -U gallery-dl`
+
+## Kullanım
+
+Instagram profilleri sadece giriş yapmış kullanıcılara gösterir. Script, Instagram'a giriş
+yaptığın tarayıcının çerezlerini kullanır; şifre istemez. Sadece profil linki kabul edilir
+(düz kullanıcı adı, `@ad` ya da gönderi linki kabul edilmez).
+
+```powershell
+python instagram_indir.py https://www.instagram.com/kullanici/
+```
+
+Önce ne bulunduğunu görmek için (hiçbir şey indirmez):
+
+```powershell
+python instagram_indir.py https://www.instagram.com/kullanici/ --deneme --limit 10
+```
+
+Birden fazla profil sırayla indirilebilir:
+
+```powershell
+python instagram_indir.py https://www.instagram.com/ad1/ https://www.instagram.com/ad2/
+python instagram_indir.py --liste linkler.txt
+```
+
+| Seçenek | Ne yapar |
+|---|---|
+| `--tarayici chrome` | Instagram'a giriş yaptığın tarayıcı (varsayılan `firefox`) |
+| `--cookie-dosyasi cookies.txt` | Tarayıcı yerine dışa aktarılmış çerez dosyası |
+| `--limit 20` | Profil başına en yeni 20 gönderi (kaydırmalı gönderi 1 sayılır) |
+| `--hedef D:\Instagram` | Farklı ana klasör |
+| `--deneme` | İndirmeden bulunanları listele |
+
+- Reels (tek videolu gönderiler) `reels`, diğer gönderiler `gonderiler` alt klasörüne iner.
+- Dosya adları `tarih_gönderiKodu_sıra.uzantı` biçimindedir (ör. `20261201_C0abc123_1.jpg`);
+  var olan dosyanın üzerine yazılmaz.
+- Tekrar çalıştırınca daha önce indirilenleri atlar, sadece yenileri indirir.
+- İstekler arasında rastgele 6–12 sn bekler; Instagram çok hızlı istek atan hesabı geçici
+  olarak kilitleyebilir. Büyük profiller bu yüzden uzun sürer.
+- `--limit`: Profile sabitlenmiş gönderiler (en fazla 3) listenin başında geldiği için
+  onlar da sayılır; `--limit 10` eski sabitlenmiş gönderileri içerebilir.
+- Gizli (takip etmediğin) ya da bulunamayan profil atlanır, liste devam eder; sonda sorun
+  çıkan profiller ve olası nedenleri yazılır.
+- **Chrome/Edge:** Çerezler okunamazsa Firefox'ta Instagram'a giriş yapıp varsayılan
+  `--tarayici firefox` ile kullan ya da instagram.com çerezlerini dışa aktarıp `--cookie-dosyasi` ver.
+
+> Not: Gönderiler sahiplerine aittir ve Instagram'ın kullanım şartları otomatik veri çekmeyi
+> kısıtlar. Kişisel arşiv için kullan, izinsiz yeniden paylaşma.
