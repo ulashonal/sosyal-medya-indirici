@@ -1,0 +1,90 @@
+ELYRA2 - YAPAY ZEKA SESLENDIRME METNI
+Her satırı ayrı ayrı yapıştır, üret, dosyayı satır koduyla kaydet (ör. F-01.mp3).
+Okunuşu bozulabilecek kelimeler fonetik yazıldı:
+  Elyra2 -> "Elira iki" | Seon-Hae -> "Son-He" | Nezerath -> "Nezerat"
+  K tuşu -> "Ka tuşu" | VS Turnuvası -> "Vi Es Turnuvası" | Official Like -> "Ofişıl Layk"
+Not: Model İngilizce kelimeleri doğru okuyorsa orijinal yazımı da deneyebilirsin.
+
+==================== 1. ANA FRAGMAN ====================
+F-01: Her efsane… bir ilk adımla başlar.
+F-02: Savaşçı'nın gücü. Ninja'nın gölgesi. Sura'nın kara büyüsü. Şaman'ın şifası. Yolunu sen seç.
+F-03: Baştan yazılmış yirmi üç zindan. Kuralı açık, süresi belli, takılma yok.
+F-04: Kuzey Rüzgarı'nın derinliklerinde, beyaz ejderha Alastor seni bekliyor.
+F-05: Bineğini evrimleştir. Silahına elementin gücünü işle. Altıncı ve yedinci efsunla sınırlarını aş.
+F-06: Nesne Market'te yalnızca kozmetik var. Oto av ücretsiz ve sınırsız. Emeğin boşa gitmez.
+F-07: Loncanla zirveye yürü. Adını Elira iki dünyasına duyur.
+F-08: Elira iki. Efsanen burada başlar. On sekiz Aralık'ta kapılar açılıyor.
+
+==================== 2. ÖZELLİK VİDEOSU ====================
+O-01: Elira iki, resmi oyunun ruhunu koruyan bir Ofişıl Layk deneyimi. Gel, neler seni beklediğine birlikte bakalım.
+O-02: Bineğin artık sadece bir binek değil. Otuz seviye, dört evrim, üç bonus yuvası, dört beceri ve on kademeli rünler. Üstelik acıkmıyor; saman taşımana gerek yok.
+O-03: Ka tuşuna bas, envanter derdine veda et. Beceri kitapları, yükseltme malzemeleri, taşlar, sandıklar ve kostümler… hepsi kendi bölmesinde.
+O-04: Son-He sistemiyle ekipmanına altıncı ve yedinci efsunu ekle. Bekleme süresi yirmi dört saatten altı saate indi. Artı yedi ve üzeri silahına ateş, buz, şimşek, rüzgâr, toprak ya da karanlık işle. Üçüncü kademede silahın, elementinin rengiyle parlar.
+O-05: Hidra'yı yenenler Liman'a çıkar. Beş set, beş ayrı yol. Heybetli setin üç parçasıyla, üç bin beş yüz can ve yüzde otuz saldırı gücü kazanırsın.
+O-06: Dükkânını aç, oyundan çık, satışın devam etsin. Krallık ayrımı yok, açık artırma var.
+O-07: Klasik maymun zindanının yerinde artık at madalyonu kasabileceğin bir harita var. Üç metin türü, maymun sürüleri ve Maymun Lordu.
+O-08: Hesabını şimdiden aç. On sekiz Aralık'ta efsanen Elira iki'de başlıyor.
+
+==================== 3. PVP MONTAJI ====================
+P-01: Canavarlar sadece başlangıçtı.
+P-02: Asıl sınav… karşına bir insan çıktığında başlar.
+P-03: Dört sınıf. Her biri yeniden dengelendi. Kazanan sınıf değil, oyuncu.
+P-04: Savaşçı ön safta, sarsılmaz.
+P-05: Ninja gölgeden vurur.
+P-06: Sura'nın büyüsü kılıcında konuşur.
+P-07: Şaman ayakta kaldıkça grup düşmez.
+P-08: Savaş Arenası'nda bahane yok. Sadece sen ve rakibin.
+P-09: Her hafta Vi Es Turnuvası. En iyiler karşılaşır, yüksek ödüller kazanana gider.
+P-10: Tek başına güçlüsün. Loncanla yenilmezsin.
+P-11: Her zafer sıralamaya yazılır. Adın zirvede olsun.
+P-12: Nesne Market'te güç satılmaz. Burada yalnızca emek ve yetenek konuşur.
+P-13: Elira iki. Adını kılıcınla yaz. On sekiz Aralık'ta arenada görüşürüz.
+
+==================== 4. GERİ SAYIM SHORTS ====================
+G-07: Yirmi üç zindan. Hepsi baştan yazıldı. Takılma yok.
+G-06: Bineğin acıkmıyor, ama güçleniyor. Dört evrim, dört beceri, rünler.
+G-05: Altıncı ve yedinci efsun. Üstelik bekleme süresi sadece altı saat.
+G-04: Silahın, elementinin rengiyle parlasın. Ateş mi, buz mu, karanlık mı?
+G-03: Oyundan çık, dükkânın satmaya devam etsin. Çevrimdışı Pazar.
+G-02: Nesne Market'te sadece kozmetik var. Güç parayla değil, emekle kazanılır.
+G-01: Beyaz ejderha Alastor uyanıyor. Hazır mısın?
+
+==================== 5. PVP SHORTS ====================
+S-01: Savaşçı. Sen hangisisin? Yorumlara yaz.
+S-02: Ninja. Sen hangisisin? Yorumlara yaz.
+S-03: Sura. Sen hangisisin? Yorumlara yaz.
+S-04: Şaman. Sen hangisisin? Yorumlara yaz.
+S-05: Savaşçı kazandı. Ninja kazandı. Sura kazandı. Şaman kazandı. Çünkü Elira iki'de sınıf değil, oyuncu kazanır.
+S-06: Arenaya giren çok. Çıkan tek.
+S-07: Her hafta bir turnuva. Her hafta bir şampiyon. Bu hafta sen ol.
+S-08: Vi Es Turnuvası'nda yüksek ödüller seni bekliyor. Tek şart: kazanmak.
+S-09: Birinci sıra henüz boş. On sekiz Aralık'ta ilk kim yazılacak?
+
+==================== 6. AAMON TEASER ====================
+A-01: Hırs Uçurumu'nun derinliklerinde, altın yığınlarının ardında bir taht var.
+A-02: Önce bekçisi Nezerat'ı devir. Sonra taşlaşmış kral uyanır.
+A-03: Aamon, ölülerin gücünü emer ve Ay gölgesi lanetini salar.
+A-04: Laneti kırmanın tek yolu: Güneş Parçaları.
+A-05: Hırs Kalbi… yakında Elira iki'de.
+
+==================== 7. ALBIRA (KONUŞAN KARAKTER) ====================
+Ses: derin, yankılı, kadim; yavaş ve vakur. Bu bölümde Speed 0.9–1.0 kalsın.
+
+AL-1a: Yolcu… sonunda geldin.
+AL-1b: Ben Albira. Bu topraklarda ejderhaların ruhu yaşar ve ben onların sesiyim.
+AL-1c: Metin taşları yeniden düşüyor. Zindanlar uyanıyor. Krallıklar kahramanlarını bekliyor.
+AL-1d: On sekiz Aralık'ta kapılar açılacak. Hazır olduğunda… seni orada bekliyor olacağım.
+
+AL-2a: Hırs Uçurumu'nun derinliklerinde uyuyan bir kral var. Adı Aamon.
+AL-2b: Ölülerin gücünü emer, Ay gölgesi lanetini salar. Her lanette daha da güçlenir.
+AL-2c: Ama ben yolu biliyorum. Güneş Parçaları laneti kırar.
+AL-2d: Zamanı geldiğinde seni çağıracağım. Hırs Kalbi yakında açılıyor.
+
+AL-3a: Canavarları yenmek kolaydır. Asıl sınav, karşına bir savaşçı çıktığında başlar.
+AL-3b: Savaş Arenası'nda gücünü göster. Her hafta Vi Es Turnuvası'nda adını zirveye yazdır.
+AL-3c: Ve unutma… burada güç satın alınmaz. Kazanılır.
+
+AL-4a: Dört yol var, yolcu. Savaşçı, Ninja, Sura, Şaman. Seninki hangisi?
+AL-4b: Beyaz ejderha Alastor uyandı. Ve seni bekliyor.
+AL-4c: Bir gün kaldı. Kılıcını bile.
+AL-4d: Kapılar açıldı. Efsanen şimdi başlıyor.
