@@ -1,0 +1,225 @@
+"""TikTok profil video indirici.
+
+Linki verilen TikTok profilindeki videoları bir klasöre indirir.
+İndirme işini açık kaynaklı yt-dlp aracı yapar; bu script onu doğru
+ayarlarla çalıştıran kolay bir arayüzdür.
+
+Herkese açık profiller için giriş gerekmez. Gerekirse TikTok'a giriş yaptığın
+tarayıcının çerezleri kullanılabilir (şifre istenmez, okunmaz).
+
+Örnek:
+    python tiktok_video_indir.py https://www.tiktok.com/@kullanici
+    python tiktok_video_indir.py @kullanici --limit 20
+    python tiktok_video_indir.py @ad1 @ad2 --tarayici firefox
+    python tiktok_video_indir.py --liste linkler.txt
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+SUPPORTED_BROWSERS = ("firefox", "chrome", "edge", "brave", "opera", "vivaldi", "chromium")
+TIKTOK_HOSTS = {"tiktok.com", "www.tiktok.com", "m.tiktok.com"}
+# TikTok kullanıcı adı: harf, rakam, alt çizgi ve nokta; 2-24 karakter, nokta ile bitemez
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_.]{1,23}[A-Za-z0-9_]$")
+
+DEFAULT_TARGET = Path.home() / "Downloads" / "TikTok"
+
+
+def parse_username(link: str) -> str:
+    """Profil linkinden ya da '@ad' biçiminden kullanıcı adını çıkarır.
+
+    Geçersizse ValueError fırlatır.
+    """
+    text = link.strip()
+    if not text:
+        raise ValueError("Link boş.")
+
+    if text.startswith("@"):
+        candidate = text[1:]
+    elif "/" not in text and not text.lower().startswith(("tiktok.com", "www.tiktok.com")):
+        candidate = text
+    else:
+        if not re.match(r"^https?://", text):
+            text = "https://" + text
+        parsed = urlparse(text)
+        if parsed.hostname not in TIKTOK_HOSTS:
+            raise ValueError(f"Bu bir TikTok profil linki değil: {link}")
+        parts = [p for p in parsed.path.split("/") if p]
+        if not parts or not parts[0].startswith("@"):
+            raise ValueError(f"Linkte '@kullanici' kısmı yok: {link}")
+        candidate = parts[0][1:]
+
+    if not USERNAME_RE.match(candidate):
+        raise ValueError(f"Geçerli bir kullanıcı adı değil: {candidate}")
+    return candidate
+
+
+def build_command(
+    username: str,
+    target: Path,
+    browser: str | None = None,
+    cookie_file: Path | None = None,
+    limit: int | None = None,
+    simulate: bool = False,
+) -> list[str]:
+    """yt-dlp için komut satırını hazırlar."""
+    user_dir = target / username
+
+    cmd = [
+        sys.executable, "-m", "yt_dlp",
+        f"https://www.tiktok.com/@{username}",
+        # Dosya adı: tarih_videoID.uzantı (aynı ada çakışmaz)
+        "-o", str(user_dir / "%(upload_date)s_%(id)s.%(ext)s"),
+        # Var olan dosyanın üzerine asla yazma
+        "--no-overwrites",
+        # Daha önce indirilenleri tekrar indirme
+        "--download-archive", str(user_dir / ".indirilenler.txt"),
+        # İndirilemeyen tek bir gönderi yüzünden tümü durmasın
+        "--ignore-errors",
+        # TikTok'u yormamak (ve engellenmemek) için istekler arasında bekle
+        "--sleep-requests", "1",
+        "--sleep-interval", "2",
+        "--max-sleep-interval", "5",
+    ]
+    if cookie_file is not None:
+        cmd += ["--cookies", str(cookie_file)]
+    elif browser is not None:
+        cmd += ["--cookies-from-browser", browser]
+    if limit is not None:
+        cmd += ["--playlist-items", f"1:{limit}"]
+    if simulate:
+        cmd += ["--simulate", "--print", "%(upload_date)s  %(id)s  %(title).60s"]
+    return cmd
+
+
+def read_link_file(path: Path) -> list[str]:
+    """Liste dosyasındaki linkleri okur; boş satırları ve '#' ile başlayanları atlar."""
+    links = []
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            links.append(line)
+    return links
+
+
+def collect_usernames(links: list[str]) -> tuple[list[str], list[str]]:
+    """Linklerden kullanıcı adlarını çıkarır (tekrarları atar).
+
+    (geçerli kullanıcı adları, hata mesajları) döndürür.
+    """
+    usernames: list[str] = []
+    seen: set[str] = set()
+    errors: list[str] = []
+    for link in links:
+        try:
+            username = parse_username(link)
+        except ValueError as error:
+            errors.append(str(error))
+            continue
+        if username.lower() not in seen:
+            seen.add(username.lower())
+            usernames.append(username)
+    return usernames, errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Bir ya da birden fazla TikTok profilindeki videoları klasöre indirir."
+    )
+    parser.add_argument(
+        "linkler",
+        nargs="*",
+        metavar="link",
+        help="Profil linkleri (https://www.tiktok.com/@ad) ya da @ad; birden fazla verilebilir",
+    )
+    parser.add_argument("--liste", type=Path, help="Her satırında bir profil linki olan metin dosyası")
+    parser.add_argument(
+        "--tarayici",
+        choices=SUPPORTED_BROWSERS,
+        help="Gerekirse TikTok'a giriş yaptığın tarayıcının çerezlerini kullan",
+    )
+    parser.add_argument("--cookie-dosyasi", type=Path, help="Tarayıcı yerine cookies.txt dosyası kullan")
+    parser.add_argument(
+        "--hedef",
+        type=Path,
+        default=DEFAULT_TARGET,
+        help=f"Videoların kaydedileceği ana klasör (varsayılan: {DEFAULT_TARGET})",
+    )
+    parser.add_argument("--limit", type=int, help="Profil başına en fazla bu kadar (en yeni) video indir")
+    parser.add_argument("--deneme", action="store_true", help="İndirmeden sadece bulunan videoları listele")
+    args = parser.parse_args(argv)
+
+    links: list[str] = list(args.linkler)
+    if args.liste is not None:
+        if not args.liste.is_file():
+            print(f"HATA: Liste dosyası bulunamadı: {args.liste}", file=sys.stderr)
+            return 1
+        links += read_link_file(args.liste)
+    if not links:
+        parser.error("en az bir link ya da --liste gerekli")
+
+    usernames, errors = collect_usernames(links)
+    for error in errors:
+        print(f"HATA: {error}", file=sys.stderr)
+    if not usernames:
+        return 1
+
+    if args.limit is not None and args.limit < 1:
+        print("HATA: --limit 1 veya daha büyük olmalı.", file=sys.stderr)
+        return 1
+    if args.cookie_dosyasi is not None and not args.cookie_dosyasi.is_file():
+        print(f"HATA: Cookie dosyası bulunamadı: {args.cookie_dosyasi}", file=sys.stderr)
+        return 1
+
+    target: Path = args.hedef.expanduser()
+    failed: list[str] = []
+
+    for index, username in enumerate(usernames, start=1):
+        cmd = build_command(
+            username,
+            target,
+            browser=None if args.cookie_dosyasi else args.tarayici,
+            cookie_file=args.cookie_dosyasi,
+            limit=args.limit,
+            simulate=args.deneme,
+        )
+
+        print(f"\n[{index}/{len(usernames)}] Profil : @{username}")
+        print(f"Klasör : {target / username}")
+        print("Başlıyor... (durdurmak için Ctrl+C)\n", flush=True)
+
+        try:
+            result = subprocess.run(cmd)
+        except KeyboardInterrupt:
+            print("\nDurduruldu. Tekrar çalıştırınca kaldığı yerden devam eder.")
+            return 130
+
+        if result.returncode != 0:
+            failed.append(username)
+
+    print("\n" + "=" * 40)
+    print(f"Sorunsuz biten: {len(usernames) - len(failed)}/{len(usernames)} profil")
+    if failed:
+        print("Sorun çıkanlar: " + ", ".join(f"@{u}" for u in failed), file=sys.stderr)
+        print(
+            "- yt-dlp kurulu mu? python -m pip install --user -U \"yt-dlp[default,curl-cffi]\"\n"
+            "- TikTok sık değişir; önce yt-dlp'yi güncellemeyi dene (yukarıdaki komut).\n"
+            "- Bazı gönderiler (fotoğraf slaytları, silinmiş videolar) atlanmış olabilir.\n"
+            "- Profil gizliyse ya da engel yiyorsan --tarayici firefox ile dene.",
+            file=sys.stderr,
+        )
+        return 2
+    if errors:
+        return 1
+    print("Bitti.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
