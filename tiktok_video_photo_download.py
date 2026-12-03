@@ -19,12 +19,14 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
+import subprocess  # noqa: F401 (testler subprocess.run'ı buradan sahteler)
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-SUPPORTED_BROWSERS = ("firefox", "chrome", "edge", "brave", "opera", "vivaldi", "chromium")
+import indirici_ortak as ortak
+
+SUPPORTED_BROWSERS = ortak.SUPPORTED_BROWSERS
 TIKTOK_HOSTS = {"tiktok.com", "www.tiktok.com", "m.tiktok.com"}
 # TikTok kullanıcı adı: harf, rakam, alt çizgi ve nokta; 2-24 karakter, nokta ile bitemez
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.]{1,23}[A-Za-z0-9_]$")
@@ -89,10 +91,7 @@ def build_command(
         "--sleep-interval", "2",
         "--max-sleep-interval", "5",
     ]
-    if cookie_file is not None:
-        cmd += ["--cookies", str(cookie_file)]
-    elif browser is not None:
-        cmd += ["--cookies-from-browser", browser]
+    cmd += ortak.cookie_args(browser, cookie_file)
     if limit is not None:
         cmd += ["--playlist-items", f"1:{limit}"]
     if simulate:
@@ -124,15 +123,9 @@ def build_image_command(
         # TikTok'u yormamak (ve engellenmemek) için istekler arasında bekle
         "--sleep-request", "1.0-2.5",
     ]
-    # Daha önce indirilenleri tekrar indirme. Deneme modunda kayıt dosyası
-    # yoksa verilmez; yoksa gallery-dl boş kayıt ve klasör oluşturur.
-    archive = user_dir / ".indirilenler.sqlite3"
-    if not simulate or archive.exists():
-        cmd += ["--download-archive", str(archive)]
-    if cookie_file is not None:
-        cmd += ["--cookies", str(cookie_file)]
-    elif browser is not None:
-        cmd += ["--cookies-from-browser", browser]
+    # Daha önce indirilenleri tekrar indirme (deneme modunda kayıt oluşturulmaz)
+    cmd += ortak.archive_args(user_dir / ".indirilenler.sqlite3", simulate)
+    cmd += ortak.cookie_args(browser, cookie_file)
     if limit is not None:
         # Profil listesini en yeni N gönderiyle sınırla (videolar dahil sayılır,
         # yt-dlp tarafındaki --limit ile aynı anlam); tüm profili taramaz.
@@ -144,12 +137,7 @@ def build_image_command(
 
 def read_link_file(path: Path) -> list[str]:
     """Liste dosyasındaki linkleri okur; boş satırları ve '#' ile başlayanları atlar."""
-    links = []
-    for line in path.read_text(encoding="utf-8-sig").splitlines():
-        line = line.strip()
-        if line and not line.startswith("#"):
-            links.append(line)
-    return links
+    return ortak.read_link_file(path)
 
 
 def collect_usernames(links: list[str]) -> tuple[list[str], list[str]]:
@@ -157,43 +145,21 @@ def collect_usernames(links: list[str]) -> tuple[list[str], list[str]]:
 
     (geçerli kullanıcı adları, hata mesajları) döndürür.
     """
-    usernames: list[str] = []
-    seen: set[str] = set()
-    errors: list[str] = []
-    for link in links:
-        try:
-            username = parse_username(link)
-        except ValueError as error:
-            errors.append(str(error))
-            continue
-        if username.lower() not in seen:
-            seen.add(username.lower())
-            usernames.append(username)
-    return usernames, errors
+    return ortak.collect_unique(links, parse_username)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Bir ya da birden fazla TikTok profilindeki videoları ve/veya görselleri klasöre indirir."
     )
-    parser.add_argument(
-        "linkler",
-        nargs="*",
-        metavar="link",
-        help="Profil linkleri (https://www.tiktok.com/@ad) ya da @ad; birden fazla verilebilir",
-    )
-    parser.add_argument("--liste", type=Path, help="Her satırında bir profil linki olan metin dosyası")
-    parser.add_argument(
-        "--tarayici",
-        choices=SUPPORTED_BROWSERS,
-        help="Gerekirse TikTok'a giriş yaptığın tarayıcının çerezlerini kullan",
-    )
-    parser.add_argument("--cookie-dosyasi", type=Path, help="Tarayıcı yerine cookies.txt dosyası kullan")
-    parser.add_argument(
-        "--hedef",
-        type=Path,
-        default=DEFAULT_TARGET,
-        help=f"Videoların kaydedileceği ana klasör (varsayılan: {DEFAULT_TARGET})",
+    ortak.add_common_arguments(
+        parser,
+        link_help="Profil linkleri (https://www.tiktok.com/@ad) ya da @ad; birden fazla verilebilir",
+        default_target=DEFAULT_TARGET,
+        target_help="Videoların kaydedileceği ana klasör",
+        default_browser=None,
+        browser_help="Gerekirse TikTok'a giriş yaptığın tarayıcının çerezlerini kullan",
+        limit_help="Profil başına en fazla bu kadar (en yeni) gönderi indir",
     )
     parser.add_argument(
         "--tur",
@@ -201,86 +167,51 @@ def main(argv: list[str] | None = None) -> int:
         default="video",
         help="Ne indirilsin: video (varsayılan), gorsel (fotoğraf gönderileri) ya da hepsi",
     )
-    parser.add_argument("--limit", type=int, help="Profil başına en fazla bu kadar (en yeni) gönderi indir")
-    parser.add_argument("--deneme", action="store_true", help="İndirmeden sadece bulunanları listele")
     args = parser.parse_args(argv)
 
-    links: list[str] = list(args.linkler)
-    if args.liste is not None:
-        if not args.liste.is_file():
-            print(f"HATA: Liste dosyası bulunamadı: {args.liste}", file=sys.stderr)
-            return 1
-        links += read_link_file(args.liste)
-    if not links:
-        parser.error("en az bir link ya da --liste gerekli")
-
-    usernames, errors = collect_usernames(links)
-    for error in errors:
-        print(f"HATA: {error}", file=sys.stderr)
-    if not usernames:
-        return 1
-
-    if args.limit is not None and args.limit < 1:
-        print("HATA: --limit 1 veya daha büyük olmalı.", file=sys.stderr)
-        return 1
-    if args.cookie_dosyasi is not None and not args.cookie_dosyasi.is_file():
-        print(f"HATA: Cookie dosyası bulunamadı: {args.cookie_dosyasi}", file=sys.stderr)
-        return 1
+    prepared = ortak.prepare(args, parser, parse_username)
+    if isinstance(prepared, int):
+        return prepared
+    usernames, errors = prepared
 
     target: Path = args.hedef.expanduser()
-    failed: list[str] = []
-
     builders = []
     if args.tur in ("video", "hepsi"):
         builders.append(("Videolar", build_command))
     if args.tur in ("gorsel", "hepsi"):
         builders.append(("Görseller", build_image_command))
 
-    for index, username in enumerate(usernames, start=1):
-        print(f"\n[{index}/{len(usernames)}] Profil : @{username}")
-        print(f"Klasör : {target / username}")
-        print("Başlıyor... (durdurmak için Ctrl+C)", flush=True)
-
-        ok = True
-        for label, builder in builders:
-            cmd = builder(
-                username,
-                target,
-                browser=None if args.cookie_dosyasi else args.tarayici,
-                cookie_file=args.cookie_dosyasi,
-                limit=args.limit,
-                simulate=args.deneme,
-            )
-            print(f"\n--- {label} ---", flush=True)
-            try:
-                result = subprocess.run(cmd)
-            except KeyboardInterrupt:
-                print("\nDurduruldu. Tekrar çalıştırınca kaldığı yerden devam eder.")
-                return 130
-            if result.returncode != 0:
-                ok = False
-
-        if not ok:
-            failed.append(username)
-
-    print("\n" + "=" * 40)
-    print(f"Sorunsuz biten: {len(usernames) - len(failed)}/{len(usernames)} profil")
-    if failed:
-        print("Sorun çıkanlar: " + ", ".join(f"@{u}" for u in failed), file=sys.stderr)
-        print(
+    jobs = [
+        ortak.Job(
+            label="Profil",
+            title=f"@{username}",
+            folder=target / username,
+            steps=[
+                (label, builder(
+                    username,
+                    target,
+                    browser=ortak.browser_choice(args),
+                    cookie_file=args.cookie_dosyasi,
+                    limit=args.limit,
+                    simulate=args.deneme,
+                ))
+                for label, builder in builders
+            ],
+        )
+        for username in usernames
+    ]
+    return ortak.run_and_report(
+        jobs,
+        errors,
+        hints=(
             "- yt-dlp kurulu mu? python -m pip install --user -U \"yt-dlp[default,curl-cffi]\"\n"
             "- Görseller için gallery-dl gerekli: python -m pip install --user -U gallery-dl\n"
             "- TikTok sık değişir; önce yt-dlp ve gallery-dl'yi güncellemeyi dene.\n"
             "- Bazı gönderiler (silinmiş ya da TikTok'un engellediği '403' olanlar) atlanmış olabilir;\n"
             "  geri kalanlar yine de indirildi. Tekrar çalıştırınca sadece eksikler denenir.\n"
-            "- Profil gizliyse ya da engel yiyorsan --tarayici firefox ile dene.",
-            file=sys.stderr,
-        )
-        return 2
-    if errors:
-        return 1
-    print("Bitti.")
-    return 0
+            "- Profil gizliyse ya da engel yiyorsan --tarayici firefox ile dene."
+        ),
+    )
 
 
 if __name__ == "__main__":
