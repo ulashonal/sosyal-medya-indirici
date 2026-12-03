@@ -197,5 +197,28 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 130)
 
 
+class DenemeKayitTest(unittest.TestCase):
+    """Deneme modu indirme kaydı oluşturmamalı; varsa okuyup sadece yenileri göstermeli."""
+
+    def test_kayit_yoksa_deneme_kayit_vermez(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = ig.build_command("ornek", Path(tmp), simulate=True)
+            self.assertNotIn("--download-archive", cmd)
+            self.assertFalse((Path(tmp) / "ornek").exists())
+
+    def test_kayit_varsa_deneme_onu_kullanir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "ornek" / ".indirilenler.sqlite3"
+            archive.parent.mkdir(parents=True)
+            archive.touch()
+            cmd = ig.build_command("ornek", Path(tmp), simulate=True)
+            self.assertEqual(cmd[cmd.index("--download-archive") + 1], str(archive))
+
+    def test_gercek_indirmede_kayit_her_zaman_verilir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = ig.build_command("ornek", Path(tmp))
+            self.assertIn("--download-archive", cmd)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -81,11 +81,14 @@ def build_command(
         "-o", "videos=false",
         "-o", "retweets=false",
         "--filter", f"extension in ({extensions})",
-        # Daha önce indirilenleri tekrar indirme
-        "--download-archive", str(user_dir / ".indirilenler.sqlite3"),
         # X'i yormamak (ve hesabın kısıtlanmaması) için istekler arasında bekle
         "--sleep-request", "1.0-2.5",
     ]
+    # Daha önce indirilenleri tekrar indirme. Deneme modunda kayıt dosyası
+    # yoksa verilmez; yoksa gallery-dl boş kayıt ve klasör oluşturur.
+    archive = user_dir / ".indirilenler.sqlite3"
+    if not simulate or archive.exists():
+        cmd += ["--download-archive", str(archive)]
     if cookie_file is not None:
         cmd += ["--cookies", str(cookie_file)]
     elif browser is not None:

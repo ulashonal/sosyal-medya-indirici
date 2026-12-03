@@ -105,10 +105,13 @@ def build_command(
         "-f", "{date:%Y%m%d}_{post_shortcode}_{num}.{extension}",
         # Var olan dosyanın üzerine asla yazma
         "-o", "skip=true",
-        # Daha önce indirilenleri tekrar indirme
-        "--download-archive", str(user_dir / ".indirilenler.sqlite3"),
         "--sleep-request", SLEEP_REQUEST,
     ]
+    # Daha önce indirilenleri tekrar indirme. Deneme modunda kayıt dosyası
+    # yoksa verilmez; yoksa gallery-dl boş kayıt ve klasör oluşturur.
+    archive = user_dir / ".indirilenler.sqlite3"
+    if not simulate or archive.exists():
+        cmd += ["--download-archive", str(archive)]
     if cookie_file is not None:
         cmd += ["--cookies", str(cookie_file)]
     elif browser is not None:

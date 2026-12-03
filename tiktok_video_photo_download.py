@@ -121,11 +121,14 @@ def build_image_command(
         "-o", "photos=true",
         # Dosya adı: tarih_gönderiID_sıra.uzantı (aynı ada çakışmaz)
         "-f", "{date:%Y%m%d}_{id}_{num}.{extension}",
-        # Daha önce indirilenleri tekrar indirme
-        "--download-archive", str(user_dir / ".indirilenler.sqlite3"),
         # TikTok'u yormamak (ve engellenmemek) için istekler arasında bekle
         "--sleep-request", "1.0-2.5",
     ]
+    # Daha önce indirilenleri tekrar indirme. Deneme modunda kayıt dosyası
+    # yoksa verilmez; yoksa gallery-dl boş kayıt ve klasör oluşturur.
+    archive = user_dir / ".indirilenler.sqlite3"
+    if not simulate or archive.exists():
+        cmd += ["--download-archive", str(archive)]
     if cookie_file is not None:
         cmd += ["--cookies", str(cookie_file)]
     elif browser is not None:
