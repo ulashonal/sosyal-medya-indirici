@@ -9,3 +9,17 @@ Klasördeki dosyaları uzantıya göre alt klasörlere taşıyan tek dosyalık P
 - Varsayılan davranış deneme modu olmalı; dosya taşıyan her yeni özellik `--uygula` olmadan hiçbir şeyi değiştirmemeli.
 - Hiçbir durumda var olan bir dosyanın üzerine yazılmamalı.
 - Değişiklikten sonra testleri çalıştır.
+
+## Agent skills
+
+### Issue tracker
+
+Issue'lar GitHub Issues'ta tutulur (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Varsayılan beş etiket: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Tek bağlamlı (single-context): kökte `CONTEXT.md` ve `docs/adr/`. See `docs/agents/domain.md`.
