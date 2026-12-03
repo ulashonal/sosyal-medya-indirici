@@ -1,13 +1,17 @@
-"""tiktok_video_indir için testler (ağa çıkmaz). Çalıştırma: python -m unittest -v"""
+"""tiktok_video_photo_download için testler (ağa çıkmaz). Çalıştırma: python -m unittest -v"""
 
+import contextlib
+import io
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import tiktok_video_indir as tt  # noqa: E402
+import tiktok_video_photo_download as tt  # noqa: E402
 
 
 class KullaniciAdiTest(unittest.TestCase):
@@ -75,6 +79,59 @@ class KomutTest(unittest.TestCase):
 
     def test_gecersiz_limit_hata_kodu_verir(self):
         self.assertEqual(tt.main(["@ornek", "--limit", "0"]), 1)
+
+
+class GorselKomutTest(unittest.TestCase):
+    def test_varsayilan_gorsel_komutu(self):
+        cmd = tt.build_image_command("ornek", Path("C:/Indir"))
+        self.assertIn("gallery_dl", cmd)
+        self.assertIn("https://www.tiktok.com/@ornek/posts", cmd)
+        self.assertEqual(cmd[cmd.index("-D") + 1], str(Path("C:/Indir/ornek/gorseller")))
+        self.assertIn("videos=false", cmd)
+        self.assertIn("audio=false", cmd)
+        self.assertIn("--download-archive", cmd)
+        self.assertNotIn("--cookies", cmd)
+        self.assertNotIn("--simulate", cmd)
+        self.assertFalse(any(part.startswith("tiktok-range") for part in cmd))
+
+    def test_gorsel_secenekleri(self):
+        cmd = tt.build_image_command(
+            "ornek", Path("C:/Indir"), browser="firefox", limit=15, simulate=True
+        )
+        self.assertEqual(cmd[cmd.index("--cookies-from-browser") + 1], "firefox")
+        self.assertIn("tiktok-range=1-15", cmd)
+        self.assertIn("--simulate", cmd)
+
+    def test_gorsel_cookie_dosyasi(self):
+        cmd = tt.build_image_command("ornek", Path("C:/Indir"), browser="firefox", cookie_file=Path("c.txt"))
+        self.assertIn("--cookies", cmd)
+        self.assertNotIn("--cookies-from-browser", cmd)
+
+
+class TurSecimiTest(unittest.TestCase):
+    """--tur seçeneğine göre hangi aracın çalıştırıldığını kontrol eder (ağa çıkmaz)."""
+
+    def calistirilan_moduller(self, *extra):
+        calls = []
+
+        def sahte_run(cmd, *args, **kwargs):
+            calls.append(cmd[2])  # [python, -m, MODUL, ...]
+            return subprocess.CompletedProcess(cmd, 0)
+
+        with mock.patch.object(tt.subprocess, "run", side_effect=sahte_run):
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = tt.main(["@ornek", *extra])
+        self.assertEqual(code, 0)
+        return calls
+
+    def test_varsayilan_sadece_video(self):
+        self.assertEqual(self.calistirilan_moduller(), ["yt_dlp"])
+
+    def test_gorsel(self):
+        self.assertEqual(self.calistirilan_moduller("--tur", "gorsel"), ["gallery_dl"])
+
+    def test_hepsi(self):
+        self.assertEqual(self.calistirilan_moduller("--tur", "hepsi"), ["yt_dlp", "gallery_dl"])
 
 
 class TopluLinkTest(unittest.TestCase):

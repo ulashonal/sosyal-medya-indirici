@@ -69,7 +69,7 @@ python x_foto_indir.py https://x.com/kullanici
 Birden fazla profil sırayla indirilebilir:
 
 ```powershell
-python x_foto_indir.py https://x.com/ad1 https://x.com/ad2 @ad3
+python x_foto_indir.py https://x.com/ad1 https://x.com/ad2 "@ad3"
 python x_foto_indir.py --liste linkler.txt
 ```
 
@@ -98,8 +98,9 @@ aynı profil iki kez yazılırsa bir kez indirilir.
 
 # TikTok Video İndirici
 
-Linki verilen TikTok profilindeki videoları `İndirilenler\TikTok\<kullanıcı adı>`
-klasörüne indirir. İndirmeyi [yt-dlp](https://github.com/yt-dlp/yt-dlp) yapar.
+Linki verilen TikTok profilindeki videoları ve istenirse fotoğraf gönderilerindeki
+görselleri `İndirilenler\TikTok\<kullanıcı adı>` klasörüne indirir. Videoları
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), görselleri [gallery-dl](https://github.com/mikf/gallery-dl) indirir.
 
 Kurulum (bir kez): `python -m pip install --user -U "yt-dlp[default,curl-cffi]"`
 
@@ -108,31 +109,40 @@ Kurulum (bir kez): `python -m pip install --user -U "yt-dlp[default,curl-cffi]"`
 Herkese açık profiller için giriş gerekmez.
 
 ```powershell
-python tiktok_video_indir.py https://www.tiktok.com/@kullanici
+python tiktok_video_photo_download.py https://www.tiktok.com/@kullanici
 ```
 
 Önce ne bulunduğunu görmek için (hiçbir şey indirmez):
 
 ```powershell
-python tiktok_video_indir.py @kullanici --deneme --limit 10
+python tiktok_video_photo_download.py "@kullanici" --deneme --limit 10
 ```
 
 Birden fazla profil sırayla indirilebilir:
 
 ```powershell
-python tiktok_video_indir.py @ad1 @ad2 https://www.tiktok.com/@ad3
-python tiktok_video_indir.py --liste linkler.txt
+python tiktok_video_photo_download.py "@ad1" "@ad2" https://www.tiktok.com/@ad3
+```
+
+PowerShell'de `@` ile başlayan adları tırnak içinde yaz (`"@ad"`); tırnaksız `@ad` PowerShell tarafından
+başka bir şey sanılır ve script'e boş gelir.
+
+```powershell
+python tiktok_video_photo_download.py --liste linkler.txt
 ```
 
 | Seçenek | Ne yapar |
 |---|---|
-| `--limit 20` | Profil başına en yeni 20 video |
+| `--tur gorsel` | Sadece fotoğraf gönderilerindeki (slayt) görseller; `hepsi` ikisini de indirir (varsayılan `video`) |
+| `--limit 20` | Profil başına en yeni 20 gönderi |
 | `--tarayici firefox` | Gerekirse TikTok'a giriş yaptığın tarayıcının çerezleri |
 | `--cookie-dosyasi cookies.txt` | Tarayıcı yerine dışa aktarılmış çerez dosyası |
 | `--hedef D:\Videolar` | Farklı ana klasör |
 | `--deneme` | İndirmeden bulunan videoları listele |
 
 - Dosya adları `tarih_videoID.mp4` biçimindedir; var olan dosyanın üzerine yazılmaz.
+- Görseller `TikTok\<kullanıcı adı>\gorseller` klasörüne `tarih_gönderiID_sıra.jpg` adıyla iner.
+  Görseller için gallery-dl de gerekir: `python -m pip install --user -U gallery-dl`
 - Tekrar çalıştırınca daha önce indirilenleri atlar, sadece yenileri indirir.
 - İstekler arasında bekler (engellenmemek için).
 - TikTok sık değiştiği için hata alırsan önce yt-dlp'yi güncelle (yukarıdaki kurulum komutu).
