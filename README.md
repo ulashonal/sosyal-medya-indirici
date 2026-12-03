@@ -207,3 +207,120 @@ python instagram_indir.py --liste linkler.txt
 
 > Not: Gönderiler sahiplerine aittir ve Instagram'ın kullanım şartları otomatik veri çekmeyi
 > kısıtlar. Kişisel arşiv için kullan, izinsiz yeniden paylaşma.
+
+---
+
+# YouTube İndirici
+
+Linki verilen YouTube videosunu, Shorts'u, oynatma listesini ya da kanalı
+`İndirilenler\YouTube\<kanal adı>` klasörüne indirir. İndirmeyi
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) yapar.
+
+Kurulum (bir kez): `python -m pip install --user -U "yt-dlp[default,curl-cffi]"`
+
+## Kullanım
+
+```powershell
+python youtube_indir.py https://www.youtube.com/watch?v=VIDEO
+python youtube_indir.py https://www.youtube.com/@kanal --limit 10
+python youtube_indir.py https://www.youtube.com/playlist?list=LISTE --ses
+python youtube_indir.py --liste linkler.txt --deneme
+```
+
+| Seçenek | Ne yapar |
+|---|---|
+| `--ses` | Sadece sesi indir (m4a, `ses` alt klasörüne) |
+| `--limit 10` | Kanal ya da liste başına en yeni 10 video |
+| `--tarayici firefox` | Yaş kısıtlamalı videolar için giriş yaptığın tarayıcının çerezleri |
+| `--cookie-dosyasi cookies.txt` | Tarayıcı yerine dışa aktarılmış çerez dosyası |
+| `--hedef D:\Videolar` | Farklı ana klasör |
+| `--deneme` | İndirmeden bulunan videoları listele |
+
+- Kanal linki verilirse sadece **Videolar** sekmesi iner; Shorts ya da canlı yayınlar için
+  linki `.../@kanal/shorts` ya da `.../@kanal/streams` olarak ver.
+- Linkteki `&list=...` yok sayılır; listenin tamamı için `playlist?list=...` linkini ver.
+- Dosya adları `tarih_başlık_[videoID].uzantı` biçimindedir; var olan dosyanın üzerine yazılmaz.
+- Tekrar çalıştırınca daha önce indirilenleri atlar. Ses ayrı kayıt tutar; videosu inmiş
+  bir videonun sesi de ayrıca indirilebilir.
+- **ffmpeg:** Kuruluysa videolar en fazla 1080p iner. Kurulu değilse tek parça (genelde
+  en fazla 360p) iner ve script uyarır. Kurmak için: `winget install Gyan.FFmpeg`
+- **JavaScript:** yt-dlp, YouTube için deno ya da Node.js ister. deno yoksa Node.js
+  otomatik kullanılır.
+
+> Not: Videolar sahiplerine aittir ve YouTube'un kullanım şartları indirmeyi kısıtlar.
+> Kişisel arşiv için kullan, izinsiz yeniden paylaşma.
+
+---
+
+# Tek Komutla İndirme (`indir.py`)
+
+X, TikTok, Instagram ve YouTube linklerini karışık verebilirsin; her link kendi
+indiricisine gönderilir.
+
+```powershell
+python indir.py https://x.com/ad https://www.instagram.com/ad/ https://youtu.be/VIDEO
+python indir.py --liste linkler.txt --deneme
+```
+
+- Ortak seçenekler aktarılır: `--deneme`, `--limit`, `--tarayici`, `--cookie-dosyasi`, `--hedef`.
+- `--hedef D:\Arsiv` verilirse her site kendi alt klasörüne iner (`D:\Arsiv\Instagram` gibi);
+  verilmezse her script kendi varsayılanını (`İndirilenler\<Site>`) kullanır.
+- Platformu anlamak için tam link gerekir (`@ad` ya da düz kullanıcı adı olmaz).
+- Siteye özel seçenekler (`--tur`, `--zip`, `--ses`) için ilgili scripti doğrudan kullan.
+- Bir sitede sorun çıksa da diğerleri çalışır; Ctrl+C hepsini durdurur.
+
+---
+
+# Kopya Bulucu
+
+Klasörlerdeki içeriği birebir aynı dosyaları bulur (ör. farklı yerlere iki kez inmiş
+fotoğraflar). Sadece standart kütüphane kullanır.
+
+Önce **deneme modunda** neyin kopya olduğunu gör (hiçbir şey değişmez):
+
+```powershell
+python kopya_bul.py "$env:USERPROFILE\Downloads"
+```
+
+Uygunsa kopyaları Geri Dönüşüm Kutusu'na taşı:
+
+```powershell
+python kopya_bul.py "$env:USERPROFILE\Downloads" --uygula
+```
+
+- Her grupta **en eski** dosya saklanır, diğerleri kopya sayılır.
+- Kalıcı silme yapılmaz; kopyalar Geri Dönüşüm Kutusu'na gider, oradan geri alınabilir.
+- Taşımadan hemen önce iki dosyanın hâlâ aynı olduğu yeniden kontrol edilir.
+- Alt klasörler de taranır. Gizli (`.` ile başlayan) dosya/klasörler (ör. indirme kayıtları),
+  kısayol bağlantıları ve boş dosyalar atlanır. `--min-boyut 1048576` ile 1 MB'tan küçükler atlanır.
+- Birden fazla klasör verilebilir; iç içe klasörler iki kez sayılmaz.
+
+---
+
+# Araç Güncelleme Kontrolü
+
+İndiriciler gallery-dl ve yt-dlp'ye dayanır; bu araçlar sık değişir ve bozulmaların en
+yaygın nedenidir. Script kurulu sürümleri PyPI'deki en son sürümlerle karşılaştırır.
+
+```powershell
+python arac_guncelle.py
+```
+
+Güncellemek ve ardından testleri çalıştırmak için:
+
+```powershell
+python arac_guncelle.py --uygula
+```
+
+- Testler güncellemeden sonra bozulursa önceki sürüme dönme komutu yazılır.
+- Çıkış kodları: `0` her şey güncel, `1` hata, `2` (sadece deneme modunda) güncelleme var.
+
+Her pazartesi 10:00'da otomatik güncellemek istersen (isteğe bağlı, Görev Zamanlayıcı'ya
+bir görev ekler):
+
+```powershell
+schtasks /Create /SC WEEKLY /D MON /ST 10:00 /TN "Arac Guncelle" /TR 'py \"C:\claude proje\arac_guncelle.py\" --uygula'
+```
+
+Sonuç Görev Zamanlayıcı'da "Son Çalıştırma Sonucu" olarak görünür (`0x0` başarılı).
+Görevi kaldırmak için: `schtasks /Delete /TN "Arac Guncelle"`
